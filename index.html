@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APUSH Week Forge</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="APUSH Week Forge home">
+        <span class="brand-mark">A</span>
+        <span>
+          <strong>APUSH Week Forge</strong>
+          <small>7-day active recall cram system</small>
+        </span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#plan">Plan</a>
+        <a href="#periods">Periods</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#practice">Prompts</a>
+        <a href="#memory">Memory Gym</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="dashboard" id="dashboard">
+        <div class="dashboard-copy">
+          <p class="eyebrow">Exam week command center</p>
+          <h1>Learn APUSH in a week by retrieving, connecting, and writing it.</h1>
+          <p>
+            A fast study system for Periods 1-9 with daily tasks, visual timelines,
+            active recall, prompt drills, and a mistake notebook that keeps weak
+            material coming back until it sticks.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#memory">Start Today's Review</a>
+            <button class="ghost-action" id="resetProgress" type="button">Reset progress</button>
+          </div>
+        </div>
+
+        <div class="study-panel" aria-label="Today's study snapshot">
+          <div class="panel-heading">
+            <span>Today</span>
+            <strong id="todayLabel">Day 1</strong>
+          </div>
+          <div class="focus-card">
+            <span class="period-dot"></span>
+            <div>
+              <p id="todayTopic">Periods 1-2</p>
+              <small id="todaySkill">Native societies, colonization, early British colonies</small>
+            </div>
+          </div>
+          <div class="streak-row">
+            <div>
+              <strong id="reviewCount">0</strong>
+              <span>reviews logged</span>
+            </div>
+            <div>
+              <strong id="weakCount">0</strong>
+              <span>weak items</span>
+            </div>
+            <div>
+              <strong id="masteredCount">0</strong>
+              <span>mastered</span>
+            </div>
+          </div>
+          <div class="rings" id="periodRings" aria-label="Period progress"></div>
+        </div>
+      </section>
+
+      <section class="section-band" id="plan">
+        <div class="section-heading">
+          <p class="eyebrow">Seven days</p>
+          <h2>The cram path</h2>
+          <p>Each day mixes new material, old review, and one writing skill so you build recall instead of rereading forever.</p>
+        </div>
+        <div class="day-grid" id="dayGrid"></div>
+      </section>
+
+      <section id="periods" class="section-band light">
+        <div class="section-heading">
+          <p class="eyebrow">Periods 1-9</p>
+          <h2>Study pages built for speed</h2>
+          <p>Choose a period to see essential themes, key evidence, timeline anchors, cause-effect logic, and practice work.</p>
+        </div>
+        <div class="period-layout">
+          <div class="period-tabs" id="periodTabs" role="tablist" aria-label="APUSH periods"></div>
+          <article class="period-detail" id="periodDetail"></article>
+        </div>
+      </section>
+
+      <section class="section-band" id="timeline">
+        <div class="section-heading">
+          <p class="eyebrow">1491-present</p>
+          <h2>Visual timeline hub</h2>
+          <p>Filter by theme, then connect events across periods to practice historical reasoning.</p>
+        </div>
+        <div class="filter-row" id="timelineFilters" aria-label="Timeline filters"></div>
+        <div class="timeline-track" id="timelineTrack"></div>
+        <div class="connection-prompt" id="connectionPrompt"></div>
+      </section>
+
+      <section id="practice" class="section-band light">
+        <div class="section-heading">
+          <p class="eyebrow">SAQ, LEQ, DBQ</p>
+          <h2>Practice prompt center</h2>
+          <p>Plan answers quickly with thesis, evidence, reasoning, and rubric checks in one place.</p>
+        </div>
+        <div class="practice-layout">
+          <div class="prompt-list" id="promptList"></div>
+          <div class="builder">
+            <h3>Essay builder</h3>
+            <label>
+              Thesis
+              <textarea id="thesisBox" placeholder="Although..., because..., therefore..."></textarea>
+            </label>
+            <label>
+              Evidence pair
+              <textarea id="evidenceBox" placeholder="Specific evidence 1 + why it proves the claim"></textarea>
+            </label>
+            <label>
+              Reasoning link
+              <textarea id="reasoningBox" placeholder="Connect the evidence to continuity/change, comparison, or causation"></textarea>
+            </label>
+            <div class="rubric-checks">
+              <label><input type="checkbox" /> Defensible thesis</label>
+              <label><input type="checkbox" /> Specific evidence</label>
+              <label><input type="checkbox" /> Historical reasoning</label>
+              <label><input type="checkbox" /> Complexity attempt</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band memory" id="memory">
+        <div class="section-heading">
+          <p class="eyebrow">Memory gym</p>
+          <h2>Recall first, notes second</h2>
+          <p>Answer from memory, reveal the explanation, then rate confidence. Weak answers return in the mistake notebook.</p>
+        </div>
+        <div class="memory-layout">
+          <article class="recall-card">
+            <div class="card-meta">
+              <span id="cardPeriod">Period 1</span>
+              <span id="cardType">Active recall</span>
+            </div>
+            <h3 id="cardQuestion">Question</h3>
+            <textarea id="recallAnswer" placeholder="Write what you remember before revealing the answer."></textarea>
+            <div class="card-actions">
+              <button type="button" id="revealAnswer">Reveal notes</button>
+              <button type="button" id="nextCard">Next card</button>
+            </div>
+            <div class="answer-panel" id="answerPanel" hidden></div>
+            <div class="confidence" aria-label="Confidence rating">
+              <button type="button" data-rating="lost">Lost</button>
+              <button type="button" data-rating="kind-of">Kind of</button>
+              <button type="button" data-rating="know-it">Know it</button>
+            </div>
+          </article>
+
+          <aside class="notebook">
+            <h3>Mistake notebook</h3>
+            <p>Items marked lost or kind of appear here for focused review.</p>
+            <div id="mistakeList"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>APUSH Week Forge</strong>
+      <span>Built around active recall, spaced review, interleaving, dual coding, and retrieval writing.</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
