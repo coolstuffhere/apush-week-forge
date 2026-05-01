@@ -3,10 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A 7-day APUSH cram site with active recall, timelines, essay practice, cram mode, and mistake review."
+    />
+    <meta name="theme-color" content="#20314f" />
     <title>APUSH Week Forge</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div class="opening" id="openingAnimation" aria-hidden="true">
+      <div class="opening-card">
+        <span class="opening-mark">A</span>
+        <div class="opening-bars">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <strong>Loading your 7-day APUSH plan</strong>
+      </div>
+    </div>
+
     <header class="topbar">
       <a class="brand" href="#dashboard" aria-label="APUSH Week Forge home">
         <span class="brand-mark">A</span>
@@ -20,6 +35,7 @@
         <a href="#periods">Periods</a>
         <a href="#timeline">Timeline</a>
         <a href="#practice">Prompts</a>
+        <a href="#tools">Tools</a>
         <a href="#memory">Memory Gym</a>
       </nav>
     </header>
@@ -36,6 +52,7 @@
           </p>
           <div class="hero-actions">
             <a class="primary-action" href="#memory">Start Today's Review</a>
+            <a class="ghost-link" href="#quickstart">Show me what to do</a>
             <button class="ghost-action" id="resetProgress" type="button">Reset progress</button>
           </div>
         </div>
@@ -67,6 +84,30 @@
             </div>
           </div>
           <div class="rings" id="periodRings" aria-label="Period progress"></div>
+        </div>
+      </section>
+
+      <section class="quickstart" id="quickstart" aria-label="How to use this site">
+        <div class="section-heading compact">
+          <p class="eyebrow">Start here</p>
+          <h2>Do this in order</h2>
+        </div>
+        <div class="steps-grid">
+          <article>
+            <span>1</span>
+            <h3>Review today</h3>
+            <p>Use the Memory Gym first. Answer before revealing notes so your brain has to retrieve.</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>Connect it</h3>
+            <p>Open the period page and timeline. Turn facts into cause-effect chains and comparisons.</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>Write fast</h3>
+            <p>Use prompts, thesis frames, and rubric checks. The exam rewards usable evidence, not perfect notes.</p>
+          </article>
         </div>
       </section>
 
@@ -134,6 +175,79 @@
         </div>
       </section>
 
+      <section id="tools" class="section-band tools">
+        <div class="section-heading">
+          <p class="eyebrow">Study tools</p>
+          <h2>Make the week feel manageable</h2>
+          <p>Pick an emergency cram path, compare periods, track big themes, and estimate where to focus next.</p>
+        </div>
+
+        <div class="tool-grid">
+          <article class="tool-panel cram-tool">
+            <div class="tool-head">
+              <span class="tool-icon">30</span>
+              <div>
+                <h3>Cram mode</h3>
+                <p>Choose a timed path when you only have a short study block.</p>
+              </div>
+            </div>
+            <div class="segmented" id="cramOptions" aria-label="Cram mode length"></div>
+            <ol class="cram-list" id="cramList"></ol>
+          </article>
+
+          <article class="tool-panel">
+            <div class="tool-head">
+              <span class="tool-icon">C/C</span>
+              <div>
+                <h3>Period comparison</h3>
+                <p>Practice continuity/change and comparison before an LEQ sneaks up on you.</p>
+              </div>
+            </div>
+            <div class="compare-controls">
+              <label>First period <select id="compareA"></select></label>
+              <label>Second period <select id="compareB"></select></label>
+            </div>
+            <div class="comparison-output" id="comparisonOutput"></div>
+          </article>
+
+          <article class="tool-panel theme-tool">
+            <div class="tool-head">
+              <span class="tool-icon">#</span>
+              <div>
+                <h3>Theme tracker</h3>
+                <p>See recurring APUSH arguments across time instead of memorizing units in isolation.</p>
+              </div>
+            </div>
+            <div class="theme-matrix" id="themeMatrix"></div>
+          </article>
+
+          <article class="tool-panel">
+            <div class="tool-head">
+              <span class="tool-icon">5</span>
+              <div>
+                <h3>Score focus</h3>
+                <p>Estimate your likely score range and get one next step.</p>
+              </div>
+            </div>
+            <div class="score-grid">
+              <label>MCQ confidence <input id="mcqScore" type="range" min="20" max="100" value="62" /></label>
+              <label>Writing confidence <input id="writingScore" type="range" min="20" max="100" value="55" /></label>
+              <label>Recall confidence <input id="recallScore" type="range" min="20" max="100" value="58" /></label>
+            </div>
+            <div class="score-output" id="scoreOutput"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-band light" id="examplaybook">
+        <div class="section-heading">
+          <p class="eyebrow">Final-night playbook</p>
+          <h2>High-yield patterns to remember</h2>
+          <p>Use these as mental shortcuts when you need to turn evidence into an argument quickly.</p>
+        </div>
+        <div class="playbook-grid" id="playbookGrid"></div>
+      </section>
+
       <section class="section-band memory" id="memory">
         <div class="section-heading">
           <p class="eyebrow">Memory gym</p>
@@ -174,6 +288,6 @@
       <span>Built around active recall, spaced review, interleaving, dual coding, and retrieval writing.</span>
     </footer>
 
-    <script src="app.js"></script>
+    <script src="app.js" defer></script>
   </body>
 </html>

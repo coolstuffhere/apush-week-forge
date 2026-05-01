@@ -177,6 +177,50 @@ const prompts = [
   { type: "DBQ", title: "Civil rights", text: "Evaluate the factors that contributed to civil rights gains from 1945 to 1968.", skill: "Causation" }
 ];
 
+const cramModes = {
+  30: [
+    "8 min: Review the top weak items in your mistake notebook.",
+    "7 min: Drill one high-yield timeline chain from Periods 5-8.",
+    "8 min: Write one thesis and two evidence pairs.",
+    "7 min: Redo missed cards and mark confidence honestly."
+  ],
+  60: [
+    "12 min: Memory Gym mixed recall across old and new periods.",
+    "12 min: Scan today period page and explain each cause-effect chain aloud.",
+    "14 min: Complete one SAQ or LEQ outline in the prompt center.",
+    "10 min: Timeline connection drill across two periods.",
+    "12 min: Mistake notebook cleanup and final evidence bank."
+  ],
+  120: [
+    "20 min: Active recall sweep of all weak cards.",
+    "25 min: Two period pages with timelines and must-know evidence.",
+    "20 min: Period comparison tool plus one continuity/change thesis.",
+    "30 min: DBQ or LEQ planning session with rubric checks.",
+    "15 min: Theme tracker review across politics, rights, economy, and foreign policy.",
+    "10 min: Final retest of missed items."
+  ]
+};
+
+const playbookItems = [
+  ["Federal Power", "The biggest APUSH through-line is when government power expands, who benefits, and who resists."],
+  ["Freedom Limits", "For nearly every period, ask who gained liberty and who was excluded from it."],
+  ["Reform Cycles", "Reform often follows disruption: markets, war, depression, migration, or rights activism."],
+  ["Evidence Rule", "Use specific nouns: acts, court cases, movements, people, wars, and amendments beat vague summaries."],
+  ["Essay Move", "A strong thesis says extent, category, and reason. Avoid just restating the prompt."],
+  ["DBQ Move", "Group documents by argument, not by document number. Source the document when purpose or audience matters."],
+  ["Comparison Move", "Name one similarity, one difference, and why the difference mattered historically."],
+  ["Causation Move", "Separate background conditions from the trigger event and the long-term consequence."]
+];
+
+const themeTracker = {
+  Democracy: [2, 3, 4, 5, 7, 8, 9],
+  Race: [1, 2, 5, 6, 7, 8, 9],
+  Capitalism: [2, 4, 6, 7, 9],
+  Reform: [3, 4, 5, 6, 7, 8],
+  Migration: [1, 2, 4, 6, 8, 9],
+  "Foreign policy": [1, 3, 7, 8, 9]
+};
+
 const recallCards = periods.flatMap((period) => [
   {
     id: `p${period.id}-quiz`,
@@ -200,7 +244,10 @@ function createDefaultState() {
     tasks: {},
     activePeriod: 1,
     activeTheme: "All",
-    cardIndex: 0
+    cardIndex: 0,
+    cramMode: 30,
+    compareA: 3,
+    compareB: 7
   };
 }
 
@@ -368,6 +415,106 @@ function renderPrompts() {
   `).join("");
 }
 
+function renderCramMode() {
+  const options = document.getElementById("cramOptions");
+  options.innerHTML = Object.keys(cramModes).map((mode) => `
+    <button type="button" class="${Number(mode) === state.cramMode ? "active" : ""}" data-cram="${mode}">
+      ${mode} min
+    </button>
+  `).join("");
+
+  options.querySelectorAll("[data-cram]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.cramMode = Number(button.dataset.cram);
+      saveState();
+      renderCramMode();
+    });
+  });
+
+  document.getElementById("cramList").innerHTML = cramModes[state.cramMode]
+    .map((item) => `<li>${item}</li>`)
+    .join("");
+}
+
+function renderComparison() {
+  const selectA = document.getElementById("compareA");
+  const selectB = document.getElementById("compareB");
+  const options = periods.map((period) => `<option value="${period.id}">Period ${period.id}: ${period.years}</option>`).join("");
+  selectA.innerHTML = options;
+  selectB.innerHTML = options;
+  selectA.value = state.compareA;
+  selectB.value = state.compareB;
+
+  [selectA, selectB].forEach((select) => {
+    select.onchange = () => {
+      state.compareA = Number(selectA.value);
+      state.compareB = Number(selectB.value);
+      saveState();
+      renderComparisonOutput();
+    };
+  });
+
+  renderComparisonOutput();
+}
+
+function renderComparisonOutput() {
+  const first = periods.find((period) => period.id === state.compareA);
+  const second = periods.find((period) => period.id === state.compareB);
+  const sharedTheme = first.themes.find((theme) => second.themes.includes(theme)) || "power and change";
+
+  document.getElementById("comparisonOutput").innerHTML = `
+    <div><strong>Shared angle:</strong> Both can support an argument about ${sharedTheme.toLowerCase()}.</div>
+    <div><strong>${first.title} evidence:</strong> ${first.terms.slice(0, 3).join(", ")}.</div>
+    <div><strong>${second.title} evidence:</strong> ${second.terms.slice(0, 3).join(", ")}.</div>
+    <div><strong>Writing move:</strong> Explain what stayed similar, then prove why the later period changed the stakes.</div>
+  `;
+}
+
+function renderThemeTracker() {
+  document.getElementById("themeMatrix").innerHTML = Object.entries(themeTracker).map(([theme, activePeriods]) => `
+    <div class="theme-row">
+      <strong>${theme}</strong>
+      ${periods.map((period) => `
+        <span class="theme-cell ${activePeriods.includes(period.id) ? "hot" : ""}" title="${theme}, Period ${period.id}"></span>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+function renderScoreFocus() {
+  const mcq = Number(document.getElementById("mcqScore").value);
+  const writing = Number(document.getElementById("writingScore").value);
+  const recall = Number(document.getElementById("recallScore").value);
+  const weighted = Math.round(mcq * 0.4 + writing * 0.4 + recall * 0.2);
+  const score = weighted >= 82 ? "5 range" : weighted >= 68 ? "4 range" : weighted >= 52 ? "3 range" : "needs rescue mode";
+  const advice = weighted >= 68
+    ? "Protect the score by practicing timed writing and avoiding vague evidence."
+    : "Best next step: use Memory Gym, then write one thesis plus two evidence pairs.";
+
+  document.getElementById("scoreOutput").innerHTML = `
+    <strong>${score}</strong>
+    <span>Estimated readiness: ${weighted}%</span>
+    <p>${advice}</p>
+  `;
+}
+
+function renderPlaybook() {
+  document.getElementById("playbookGrid").innerHTML = playbookItems.map((item) => `
+    <article class="playbook-card">
+      <span>${item[0]}</span>
+      <p>${item[1]}</p>
+    </article>
+  `).join("");
+}
+
+function renderStudyTools() {
+  renderCramMode();
+  renderComparison();
+  renderThemeTracker();
+  renderScoreFocus();
+  renderPlaybook();
+}
+
 function renderMemory() {
   const card = recallCards[state.cardIndex % recallCards.length];
   document.getElementById("cardPeriod").textContent = card.period;
@@ -414,6 +561,14 @@ function rateCurrentCard(rating) {
 }
 
 function bindActions() {
+  document.body.classList.add("is-booting");
+  window.setTimeout(() => {
+    const opener = document.getElementById("openingAnimation");
+    if (opener) opener.classList.add("is-hidden");
+    document.body.classList.remove("is-booting");
+  }, localStorage.getItem("apush-week-forge-opened") ? 450 : 1450);
+  localStorage.setItem("apush-week-forge-opened", "true");
+
   document.getElementById("revealAnswer").addEventListener("click", () => {
     document.getElementById("answerPanel").hidden = false;
   });
@@ -433,6 +588,22 @@ function bindActions() {
     saveState();
     renderAll();
   });
+
+  ["mcqScore", "writingScore", "recallScore"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderScoreFocus);
+  });
+
+  const revealTargets = document.querySelectorAll(".section-band, .quickstart");
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("is-visible");
+    });
+  }, { threshold: 0.12 });
+
+  revealTargets.forEach((section) => {
+    section.classList.add("revealable");
+    observer.observe(section);
+  });
 }
 
 function renderAll() {
@@ -441,6 +612,7 @@ function renderAll() {
   renderPeriods();
   renderTimeline();
   renderPrompts();
+  renderStudyTools();
   renderMemory();
 }
 
