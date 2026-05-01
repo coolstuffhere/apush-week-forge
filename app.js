@@ -221,6 +221,24 @@ const themeTracker = {
   "Foreign policy": [1, 3, 7, 8, 9]
 };
 
+const aiModes = [
+  "Quick explain",
+  "Quiz me",
+  "Grade writing",
+  "Evidence help",
+  "Cause-effect"
+];
+
+const aiSkills = [
+  "Causation",
+  "Comparison",
+  "Continuity/change",
+  "Contextualization",
+  "Evidence",
+  "DBQ sourcing",
+  "Thesis writing"
+];
+
 const recallCards = periods.flatMap((period) => [
   {
     id: `p${period.id}-quiz`,
@@ -247,11 +265,14 @@ function createDefaultState() {
     cardIndex: 0,
     cramMode: 30,
     compareA: 3,
-    compareB: 7
+    compareB: 7,
+    aiMode: "Quick explain",
+    theme: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
   };
 }
 
 let state = loadState();
+applyTheme(state.theme);
 
 function loadState() {
   const saved = localStorage.getItem("apush-week-forge");
@@ -260,6 +281,12 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem("apush-week-forge", JSON.stringify(state));
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#101821" : "#20314f");
 }
 
 function todayIndex() {
@@ -515,6 +542,110 @@ function renderStudyTools() {
   renderPlaybook();
 }
 
+function renderAiCoach() {
+  document.getElementById("aiModeRow").innerHTML = aiModes.map((mode) => `
+    <button type="button" class="${mode === state.aiMode ? "active" : ""}" data-ai-mode="${mode}">${mode}</button>
+  `).join("");
+
+  document.querySelectorAll("[data-ai-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.aiMode = button.dataset.aiMode;
+      saveState();
+      renderAiCoach();
+    });
+  });
+
+  const periodSelect = document.getElementById("aiPeriod");
+  periodSelect.innerHTML = [
+    `<option value="Mixed review">Mixed review</option>`,
+    ...periods.map((period) => `<option value="Period ${period.id}: ${period.title}">Period ${period.id}: ${period.title}</option>`)
+  ].join("");
+
+  const skillSelect = document.getElementById("aiSkill");
+  skillSelect.innerHTML = aiSkills.map((skill) => `<option value="${skill}">${skill}</option>`).join("");
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function formatAiAnswer(text) {
+  const safe = escapeHtml(text || "No response returned.");
+  return safe
+    .split(/\n{2,}/)
+    .map((block) => `<p>${block.replaceAll("\n", "<br>")}</p>`)
+    .join("");
+}
+
+function setAiStatus(message, isError = false) {
+  const status = document.getElementById("aiStatus");
+  status.textContent = message;
+  status.style.color = isError ? "var(--red)" : "var(--muted)";
+}
+
+async function askAiCoach() {
+  const questionBox = document.getElementById("aiQuestion");
+  const responseBox = document.getElementById("aiResponse");
+  const question = questionBox.value.trim();
+
+  if (!question) {
+    setAiStatus("Add a question, thesis, answer, or prompt first.", true);
+    questionBox.focus();
+    return;
+  }
+
+  const payload = {
+    mode: state.aiMode,
+    period: document.getElementById("aiPeriod").value,
+    skill: document.getElementById("aiSkill").value,
+    question,
+    weakItems: state.weak.slice(0, 5).map((id) => {
+      const card = recallCards.find((item) => item.id === id);
+      return card ? `${card.period}: ${card.question}` : id;
+    })
+  };
+
+  setAiStatus("Coach is thinking. Keep it targeted so tokens stay low.");
+  responseBox.innerHTML = `<p>Working...</p>`;
+
+  try {
+    const result = await fetch("/api/tutor", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Study-Client": getStudyClientId()
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await result.json().catch(() => ({}));
+    if (!result.ok) {
+      throw new Error(data.error || "AI coach is not available yet.");
+    }
+
+    responseBox.innerHTML = formatAiAnswer(data.answer);
+    setAiStatus(data.remaining ? `Answer ready. Estimated requests left this hour: ${data.remaining}.` : "Answer ready.");
+  } catch (error) {
+    responseBox.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+    setAiStatus("AI needs the secure backend deployed with a fresh server-side key.", true);
+  }
+}
+
+function getStudyClientId() {
+  const key = "apush-week-forge-client";
+  let value = localStorage.getItem(key);
+  if (!value) {
+    value = globalThis.crypto && globalThis.crypto.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+    localStorage.setItem(key, value);
+  }
+  return value;
+}
+
 function renderMemory() {
   const card = recallCards[state.cardIndex % recallCards.length];
   document.getElementById("cardPeriod").textContent = card.period;
@@ -585,12 +716,38 @@ function bindActions() {
 
   document.getElementById("resetProgress").addEventListener("click", () => {
     state = createDefaultState();
+    applyTheme(state.theme);
     saveState();
     renderAll();
   });
 
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme(state.theme);
+    document.getElementById("themeToggle").textContent = state.theme === "dark" ? "Light" : "Dark";
+    saveState();
+  });
+
   ["mcqScore", "writingScore", "recallScore"].forEach((id) => {
     document.getElementById(id).addEventListener("input", renderScoreFocus);
+  });
+
+  document.getElementById("askAi").addEventListener("click", askAiCoach);
+  document.getElementById("aiUseCurrentCard").addEventListener("click", () => {
+    const card = recallCards[state.cardIndex % recallCards.length];
+    const cardPeriodNumber = Number(card.period.replace("Period ", ""));
+    const cardPeriod = periods.find((period) => period.id === cardPeriodNumber);
+    document.getElementById("aiQuestion").value = `Help me answer this APUSH recall card without writing a full essay: ${card.question}`;
+    document.getElementById("aiPeriod").value = cardPeriod ? `${card.period}: ${cardPeriod.title}` : "Mixed review";
+    setAiStatus("Current recall card copied into the AI coach.");
+  });
+
+  document.querySelectorAll("[data-ai-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const box = document.getElementById("aiQuestion");
+      box.value = button.dataset.aiPreset;
+      box.focus();
+    });
   });
 
   const revealTargets = document.querySelectorAll(".section-band, .quickstart");
@@ -607,11 +764,13 @@ function bindActions() {
 }
 
 function renderAll() {
+  document.getElementById("themeToggle").textContent = state.theme === "dark" ? "Light" : "Dark";
   renderDashboard();
   renderPlan();
   renderPeriods();
   renderTimeline();
   renderPrompts();
+  renderAiCoach();
   renderStudyTools();
   renderMemory();
 }

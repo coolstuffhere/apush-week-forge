@@ -35,6 +35,7 @@
         <a href="#periods">Periods</a>
         <a href="#timeline">Timeline</a>
         <a href="#practice">Prompts</a>
+        <a href="#ai-coach">AI Coach</a>
         <a href="#tools">Tools</a>
         <a href="#memory">Memory Gym</a>
       </nav>
@@ -52,6 +53,7 @@
           </p>
           <div class="hero-actions">
             <a class="primary-action" href="#memory">Start Today's Review</a>
+            <a class="primary-action secondary" href="#ai-coach">Ask AI Coach</a>
             <a class="ghost-link" href="#quickstart">Show me what to do</a>
             <button class="ghost-action" id="resetProgress" type="button">Reset progress</button>
           </div>
@@ -175,6 +177,51 @@
         </div>
       </section>
 
+      <section id="ai-coach" class="section-band ai-section">
+        <div class="section-heading">
+          <p class="eyebrow">AI APUSH coach</p>
+          <h2>Get targeted help without leaving study mode</h2>
+          <p>
+            Ask for thesis feedback, SAQ grading, evidence ideas, cause-effect chains,
+            or quick explanations. The AI is designed to coach APUSH skills, not write full essays for memorization.
+          </p>
+        </div>
+        <div class="ai-layout">
+          <article class="ai-panel">
+            <div class="ai-mode-row" id="aiModeRow" aria-label="AI coach mode"></div>
+            <label>
+              What are you working on?
+              <textarea id="aiQuestion" maxlength="1200" placeholder="Example: Grade my thesis on Reconstruction and tell me what evidence I should add."></textarea>
+            </label>
+            <div class="ai-context-row">
+              <label>Period <select id="aiPeriod"></select></label>
+              <label>Skill <select id="aiSkill"></select></label>
+            </div>
+            <div class="ai-actions">
+              <button type="button" id="askAi">Ask coach</button>
+              <button type="button" id="aiUseCurrentCard">Use current recall card</button>
+            </div>
+            <p class="ai-note" id="aiStatus">AI works after this site is deployed with a secure serverless API and server-side key.</p>
+          </article>
+          <article class="ai-panel ai-response">
+            <div class="panel-heading">
+              <span>Coach response</span>
+              <strong id="aiCostHint">Capped</strong>
+            </div>
+            <div id="aiResponse">
+              <p>Use this for short, targeted feedback: “What am I missing?”, “Is this thesis defensible?”, or “Quiz me on Period 5 causation.”</p>
+            </div>
+          </article>
+          <aside class="ai-panel prompt-shelf">
+            <h3>Useful AI prompts</h3>
+            <button type="button" data-ai-preset="Quiz me on my weakest APUSH period with five active-recall questions.">Quiz weak spots</button>
+            <button type="button" data-ai-preset="Grade this thesis using APUSH LEQ/DBQ expectations. Give one fix and two evidence ideas: ">Grade thesis</button>
+            <button type="button" data-ai-preset="Make a cause-effect chain for this topic and include three must-know pieces of evidence: ">Build a chain</button>
+            <button type="button" data-ai-preset="Give me a DBQ grouping plan for this prompt, but do not write the essay: ">DBQ grouping</button>
+          </aside>
+        </div>
+      </section>
+
       <section id="tools" class="section-band tools">
         <div class="section-heading">
           <p class="eyebrow">Study tools</p>
@@ -282,6 +329,8 @@
         </div>
       </section>
     </main>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">Dark</button>
 
     <footer>
       <strong>APUSH Week Forge</strong>
